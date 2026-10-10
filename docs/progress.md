@@ -92,6 +92,27 @@ Per-class val IoU (last validation of each run):
   - LightningCLI silently applies the checkpoint's hparams over the CLI.
   - `/dev/shm` limits in the sandbox.
 
+## Few-shot headroom gate (2026-10-10, branch `exp/fewshot-gate`)
+
+The question was whether to start a prototype-conditioned NCA refining frozen H0-mini
+token predictions for class-disjoint few-shot segmentation. Before building it, a gate
+measured the prototype baseline's errors. Details: `experiments/fewshot_gate/README.md`.
+
+- **Setup:** leave one class out; patient-disjoint 32×32-token episodes; IGNITE (15
+  classes) and ANORAK (6 patterns).
+- **Prototype mean IoU** (1 / 5-shot): IGNITE 0.29 / 0.48, ANORAK 0.43 / 0.57.
+- **Smoothing and morphology:** +0.4 pt at best. Isolated speckle is 1–3 % of error
+  tokens, boundaries about 25 %, large regions about 70 %.
+- **Support logistic regression:** +1 to +10 pt over the prototype. The support model
+  matters more than spatial cleanup.
+- **Large regions:**
+  - missed tissue is mostly under-segmentation of partly found tissue;
+  - false regions are mostly whole confused regions, as the ANORAK negative FPR of 0.17
+    shows.
+- **ANORAK ROI- vs `DaNNN`-disjoint episodes:** agree within 3 pt.
+- **Verdict:** no-go for the spec as written. What is left is long-range learned seed
+  propagation, which would have to beat support_lr and a receptive-field-matched CNN.
+
 ## Open items
 
 1. Raw-weight (`current_model_state`) val numbers for `guv3jqtv` and `z46nm48t`, to go
