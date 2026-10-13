@@ -111,11 +111,87 @@ extent and the false regions from the GT, so it is not a reachable bound.
 7. **Cross-dataset calibration:** α, β fitted on IGNITE transfer to ANORAK at a cost of
    6 pt at 1-shot and 1 pt at 5-shot. The prototype scale is mostly dataset-agnostic.
 
-**Verdict: no-go for "NCA refines prototype maps" as specified.** The cheap spatial fixes
-are worth nothing, and the remaining errors are either semantic confusions or extent
-decisions that a better support model already improves. If there is a spatial angle
-left, it is learned seed propagation over long ranges (item 4). It would have to beat
-support_lr, not the prototype, and be compared with a receptive-field-matched CNN.
+**Non-learned verdict: no-go for "NCA refines prototype maps" as specified.** The cheap
+spatial fixes are worth nothing, and the remaining errors are either semantic confusions
+or extent decisions that a better support model already improves. That left one spatial
+question: learned propagation over long ranges (item 4), measured against support_lr and
+with a receptive-field-matched CNN. The next section tests it.
+
+## Learned refiner (`refine_cnn.py`, 2026-10-13)
+
+- **Base:** the support LR, with its weight decay chosen on the training classes.
+- **Refiner:** a small residual CNN predicting a correction to its logit. The last layer
+  is zero-initialised, so training starts exactly at support_lr.
+- **Training:** BCE on episodes of the **training classes only**:
+  - 400 per class, seed 1, 25 % negatives;
+  - class folds: 5 on IGNITE, leave one class out on ANORAK;
+  - 3000 AdamW steps, batch 64;
+  - flip/rot90 augmentation, with the affinity channels permuted to match.
+- **Evaluation:** the gate's saved episodes.
+- **Inputs:**
+  - **maps:** the cosine margin and the support-LR logits for the 3 weight decays;
+  - **aff:** the cosine of each token to its 8 neighbours at dilation 1 and 2. These are
+    class-agnostic "where does the region end" cues.
+  - **feat:** a learned 768 → 16 projection of the features (class-specific).
+- **Models:**
+  - **pointwise:** 1×1 convolutions on maps + aff, i.e. recalibration only;
+  - **spatial:** 6 dilated 3×3 convolutions, receptive field 41 tokens (287 µm).
+- The support LR here is solved by batched Newton: the same objective, ≥ 99.8 %
+  query-sign agreement with the gate's LBFGS, and the same mean IoU (0.303 vs 0.304).
+
+Mean IoU (positive queries) / FPR on negative queries:
+
+| Protocol | K | support_lr | pointwise | spatial, maps | spatial, maps + aff | spatial, + feat |
+|---|---|---|---|---|---|---|
+| IGNITE, 5 class folds | 1 | 0.303 / 0.148 | 0.314 / 0.033 | 0.352 / 0.038 | **0.356** / 0.036 | 0.123 / 0.079 |
+| | 5 | 0.538 / 0.057 | 0.564 / 0.039 | **0.591** / 0.036 | 0.586 / 0.038 | 0.223 / 0.034 |
+| IGNITE, + patient-disjoint refiner training | 1 | 0.303 / 0.148 | 0.302 / 0.029 | 0.341 / 0.039 | **0.350** / 0.036 | 0.148 / 0.075 |
+| | 5 | 0.538 / 0.057 | 0.551 / 0.037 | 0.575 / 0.033 | **0.577** / 0.032 | 0.325 / 0.050 |
+| ANORAK, leave one class out | 1 | **0.499** / 0.441 | 0.445 / 0.184 | 0.478 / 0.172 | 0.470 / 0.172 | 0.159 / 0.157 |
+| | 5 | **0.662** / 0.356 | 0.588 / 0.197 | 0.544 / 0.187 | 0.547 / 0.175 | 0.133 / 0.106 |
+| ANORAK, refiner trained on IGNITE | 1 | **0.499** / 0.441 | 0.428 / 0.165 | **0.498** / 0.209 | 0.479 / 0.183 | 0.386 / 0.096 |
+| | 5 | **0.662** / 0.356 | 0.642 / 0.250 | **0.660** / 0.263 | 0.659 / 0.246 | 0.654 / 0.214 |
+
+"Patient-disjoint": patients are split into two halves. The refiner is trained on
+training-class episodes whose query is in one half and evaluated on queries of the other
+half, then the halves are swapped. Each evaluation episode is scored once, and the
+refiner gets half the training data.
+
+### Reading
+1. **IGNITE has learned, class-agnostic spatial headroom:**
+   - +4.7 pt (1-shot) and +3.9 pt (5-shot) over support_lr, patient-disjoint;
+   - +5 pt without the patient split;
+   - spatial over pointwise: +2.6 to +4.8 pt, so the gain comes from context, not
+     recalibration;
+   - at 1-shot the negative-query FPR also drops from 0.15 to 0.04.
+
+   The non-learned refiners found nothing because the useful correction is learned and
+   long-range, not smoothing.
+2. **Class-specific input overfits.** The feature projection collapses on held-out
+   classes (0.12–0.39): it learns the training classes' semantics. The refiner has to stay
+   class-agnostic: maps plus affinities.
+3. **ANORAK: no IoU gain.**
+   - Trained on 5 tumour-pattern classes, the refiner hurts IoU (−2 to −12 pt). It mostly
+     learns to shrink the foreground; the FPR drops, but IoU is lost.
+   - Trained on IGNITE's 15 classes, it matches support_lr IoU and cuts the
+     negative-query FPR by a quarter to a half (0.44 → 0.21, 0.36 → 0.26).
+   - Class diversity of the refiner's training set is the bottleneck, as expected for
+     class-disjoint meta-training.
+4. **The metric hides the FPR part:** IoU is computed over positive queries only. A
+   deployment metric that counts false positives on tissue without the class would
+   favour the refiners on ANORAK too.
+
+**Updated verdict: conditional go.** A learned, class-agnostic, spatially local refiner
+with a 41-token receptive field gains about 4–5 pt over the strongest non-spatial
+baseline on IGNITE, under patient-disjoint training. Pointwise recalibration explains
+less than half of that gain. An NCA is a weight-tied, iterated, local version of this
+refiner, so the question for a follow-up project is well posed: does an NCA match or beat
+this CNN at the same receptive field, with fewer parameters or better transfer? Needed
+for it:
+- this CNN as the baseline;
+- support_lr as the base;
+- more training classes: more datasets, since ANORAK shows that 5 classes are not enough;
+- a metric that also counts false positives on negative crops.
 
 ## Limitations
 - **The ceiling is not a ceiling for rare classes.**
@@ -127,5 +203,7 @@ support_lr, not the prototype, and be compared with a receptive-field-matched CN
     verdict.
 - **Token level only (7 µm):** sub-token boundary quality is not measured. The ±1-token
   boundary band makes `proto_spatial_fixed` generous.
+- **Refiner:** one seed, one architecture and one training length, no tuning. The class
+  folds on IGNITE hold out 3 classes at a time, so each refiner sees 12 classes.
 - **One seed and one crop size (224 µm).** Larger crops would contain more components and
   give a refiner more context.

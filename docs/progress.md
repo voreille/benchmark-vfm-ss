@@ -110,8 +110,17 @@ measured the prototype baseline's errors. Details: `experiments/fewshot_gate/REA
   - false regions are mostly whole confused regions, as the ANORAK negative FPR of 0.17
     shows.
 - **ANORAK ROI- vs `DaNNN`-disjoint episodes:** agree within 3 pt.
-- **Verdict:** no-go for the spec as written. What is left is long-range learned seed
-  propagation, which would have to beat support_lr and a receptive-field-matched CNN.
+- **Non-learned verdict:** no-go for the spec as written. What was left was long-range
+  learned propagation, which would have to beat support_lr.
+- **Learned refiner (2026-10-13):** a class-agnostic residual CNN on the support-LR maps
+  plus neighbour affinities, with a 41-token receptive field, trained on other classes.
+  - **IGNITE, patient-disjoint training:** +4.7 / +3.9 pt over support_lr. Spatial beats
+    pointwise by 2.6–4.8 pt.
+  - **ANORAK:** no IoU gain. With only 5 training classes it hurts IoU; trained on IGNITE
+    it matches support_lr and cuts the negative FPR by a quarter to a half.
+  - **Class-specific feature input:** collapses on the held-out classes.
+  - **Updated verdict:** conditional go for an NCA-vs-this-CNN project. It needs more
+    training classes (more datasets) and a metric that counts false positives.
 
 ## Open items
 

@@ -44,10 +44,10 @@ def oracle_propagate(pred, t):
     v = t >= 0
     g = t == fsl.FG
     out = pred.copy()
-    lab, n = ndimage.label(g, ST)
+    lab, _ = ndimage.label(g, ST)
     seeded = np.unique(lab[pred & g])
     out |= np.isin(lab, seeded[seeded > 0])
-    lab, n = ndimage.label(pred, ST)
+    lab, _ = ndimage.label(pred, ST)
     attached = np.unique(lab[pred & g])
     detached = (lab > 0) & ~np.isin(lab, attached)
     out[detached & v] = False

@@ -11,6 +11,8 @@ import torch.nn.functional as F
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments" / "fewshot_gate"))
 
 import fsl  # noqa: E402
+import refine_cnn  # noqa: E402
+from run_gate import support_logreg_multi  # noqa: E402
 from pathseg.preprocessing.export_token_features import (  # noqa: E402
     IGNORE,
     tile_starts,
@@ -123,3 +125,31 @@ def test_fit_affine_recovers_parameters():
     t = (torch.rand(20000, generator=g) < torch.sigmoid(6 * d - 1)).double()
     a, b = fsl.fit_affine(d, t)
     assert abs(a - 6) < 0.5 and abs(b + 1) < 0.2
+
+
+def test_affinity_permutation_matches_augmentation():
+    f = F.normalize(torch.randn(2, 16, 12, 12, dtype=torch.float64), dim=1)
+    a = refine_cnn.affinities(f)
+    for (flip, k), perm in refine_cnn.AFF_PERM.items():
+        def aug(x, flip=flip, k=k):
+            return torch.rot90(x.flip(-1) if flip else x, k, (-2, -1))
+        assert torch.allclose(refine_cnn.affinities(aug(f)), aug(a)[:, perm])
+
+
+def test_batched_newton_logreg_matches_lbfgs():
+    torch.manual_seed(0)
+    sups, qs = [], []
+    for n_shots in (1, 3):
+        shots = []
+        for _ in range(n_shots):
+            f = F.normalize(torch.randn(16, 8, 8), dim=0)
+            t = (f[0] + 0.3 * torch.randn(8, 8) > 0).to(torch.int8)
+            t[0, 0] = fsl.IGN
+            shots.append((f, t))
+        sups.append(shots)
+        qs.append(F.normalize(torch.randn(16, 8, 8), dim=0))
+    wds = [1e-3, 1e-2]
+    new = refine_cnn.support_logreg_batched(sups, qs, wds)
+    for s, q, n in zip(sups, qs, new):
+        old = support_logreg_multi(s, q, wds, iters=200)
+        assert torch.allclose(n, old, atol=2e-2)
