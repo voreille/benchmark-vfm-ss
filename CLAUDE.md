@@ -1,4 +1,4 @@
-# CLAUDE.md — NCA baselines: Med-NCA, then OctreeNCA (branch: `exp/octreenca`; Med-NCA work: `exp/mednca-compartments`, tag `mednca-variant-b`)
+# CLAUDE.md — NCA baselines: Med-NCA, then OctreeNCA (branch: `exp/octreenca`; Med-NCA work: `exp/mednca-compartments`, tag `mednca-variant-b`). Current work: few-shot gate on `exp/fewshot-gate` (section below).
 
 ## What this repo is
 `pathseg` is a segmentation **benchmark** for histopathology. Every semantic segmentation model is a
@@ -7,6 +7,42 @@ logits `B×K×H×W` at input resolution) trained by `pathseg.training.semantic.S
 via LightningCLI configs. Data, transforms, tiling/stitching (`GridPadTiler`), losses,
 and metrics are shared across models. That shared pipeline is what makes results
 comparable. **Do not change its behaviour on this branch** (additive extensions: see "Conventions").
+
+## Current work: few-shot headroom gate (branch `exp/fewshot-gate`, 2026-10-13)
+Question: is a prototype-conditioned NCA refining frozen H0-mini token predictions for
+class-disjoint few-shot segmentation worth a new repo? Plan:
+`/box/.claude/plans/so-i-am-hesitating-abundant-lemur.md`. Results and verdicts:
+`experiments/fewshot_gate/README.md`; summary: `docs/progress.md`.
+- **Features:** `pathseg/preprocessing/export_token_features.py` (additive) wrote
+  `data/features/h0-mini/{ignite,anorak}`, train split only.
+- **Gate:**
+  - `run_gate.py`: prototype, smoothing, morphology, support LR and ceiling; results in
+    `experiments/fewshot_gate/results/<protocol>/`, gitignored;
+  - `summarize.py`;
+  - `region_diag.py`;
+  - `refine_cnn.py`: learned refiner; caches episode inputs as `refine_cache_*.pt`.
+- **Status:**
+  - The non-learned refiners give nothing (no-go).
+  - A learned class-agnostic residual CNN (maps + neighbour affinities, receptive field 41
+    tokens) beats the support LR on IGNITE by +4.7 / +3.9 pt (1 / 5-shot,
+    patient-disjoint training), and spatial beats pointwise.
+  - ANORAK: no IoU gain (5 training classes hurt; trained on IGNITE it gives IoU parity
+    and a lower negative FPR).
+  - Verdict: conditional go for an "NCA vs this CNN" project.
+- **Next:**
+  1. The user launched more refiner seeds (2026-10-13). Read their results, then add a
+     seed mean ± sd to the README table.
+  2. Decide with the user: a new repo (NCA vs this CNN, support LR as base, more datasets
+     starting with BCSS, a metric that counts negative-crop FPs), or finish the NCA
+     benchmark first (raw-weight evals, `n_eval_runs`, test numbers).
+- **Gotchas:**
+  - The gate's support LR uses per-episode LBFGS, about 0.3–1.6 s per episode.
+    `refine_cnn.support_logreg_batched` (batched Newton, same objective, tested) is 10×+
+    faster: use it for anything new.
+  - Two jobs on one GPU slow both badly. GPU 0 is often used by another user's process.
+  - The class-specific feature input to the refiner overfits the training classes: keep
+    refiners class-agnostic.
+  - Tests: `tests/test_fewshot_gate.py` (9, CPU).
 
 ## Goal of this branch
 Add Med-NCA (Kalkhof et al. 2023) as a benchmark model such that, for the benchmark
