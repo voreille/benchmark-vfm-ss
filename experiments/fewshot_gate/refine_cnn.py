@@ -38,13 +38,12 @@ import json
 import time
 from pathlib import Path
 
+import fsl
 import numpy as np
 import torch
 import torch.nn.functional as F
-from torch import nn
-
-import fsl
 from run_gate import LR_WD
+from torch import nn
 
 SHIFTS = [(dy * s, dx * s) for s in (1, 2) for dy in (-1, 0, 1) for dx in (-1, 0, 1)
           if (dy, dx) != (0, 0)]
@@ -386,6 +385,8 @@ def main():
     out = f"refine_cnn_from_{args.train_dataset}.json" if cross else "refine_cnn.json"
     if args.patient_halves:
         out = out.replace(".json", "_patient_halves.json")
+    if args.seed != 1:  # seed 1 keeps the original names
+        out = out.replace(".json", f"_seed{args.seed}.json")
     (args.results / out).write_text(json.dumps(summary, indent=1))
 
 

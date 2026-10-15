@@ -152,6 +152,17 @@ Mean IoU (positive queries) / FPR on negative queries:
 | ANORAK, refiner trained on IGNITE | 1 | **0.499** / 0.441 | 0.428 / 0.165 | **0.498** / 0.209 | 0.479 / 0.183 | 0.386 / 0.096 |
 | | 5 | **0.662** / 0.356 | 0.642 / 0.250 | **0.660** / 0.263 | 0.659 / 0.246 | 0.654 / 0.214 |
 
+Seeds (episode sampling and init; seed 1 above), on GPU 1, about 15 min each:
+```
+for s in 2 3; do
+  uv run python experiments/fewshot_gate/refine_cnn.py --dataset ignite \
+    --results experiments/fewshot_gate/results/ignite --class-folds 5 --patient-halves --seed $s
+  uv run python experiments/fewshot_gate/refine_cnn.py --dataset anorak --patient-key roi \
+    --results experiments/fewshot_gate/results/anorak_roi --train-dataset ignite \
+    --train-results experiments/fewshot_gate/results/ignite --seed $s
+done
+```
+
 "Patient-disjoint": patients are split into two halves. The refiner is trained on
 training-class episodes whose query is in one half and evaluated on queries of the other
 half, then the halves are swapped. Each evaluation episode is scored once, and the

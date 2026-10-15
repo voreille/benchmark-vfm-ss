@@ -30,8 +30,9 @@ class-disjoint few-shot segmentation worth a new repo? Plan:
     and a lower negative FPR).
   - Verdict: conditional go for an "NCA vs this CNN" project.
 - **Next:**
-  1. The user launched more refiner seeds (2026-10-13). Read their results, then add a
-     seed mean ± sd to the README table.
+  1. Seeds 2 and 3 of the refiner have NOT been run yet (as of 2026-10-15). Command in
+     `experiments/fewshot_gate/README.md` → "Learned refiner"; outputs
+     `refine_cnn*_seed{2,3}.json`. Then add a seed mean ± sd to the README table.
   2. Decide with the user: a new repo (NCA vs this CNN, support LR as base, more datasets
      starting with BCSS, a metric that counts negative-crop FPs), or finish the NCA
      benchmark first (raw-weight evals, `n_eval_runs`, test numbers).
