@@ -172,6 +172,7 @@ cython_debug/
 /runs/
 /reports/
 /models/
+/papers/
 /outputs/
 .claude-box.mounts
 
