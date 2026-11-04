@@ -10,7 +10,7 @@ Data loading and Lightning overhead are excluded. The script reports:
 
 Example (on a free GPU):
 
-    CUDA_VISIBLE_DEVICES=1 python experiments/mednca/profile_step.py \
+    CUDA_VISIBLE_DEVICES=1 python experiments/nca/mednca/profile_step.py \
         --tile 448 --batch-size 16 --every 8 --trace runs/mednca_step.json
 """
 

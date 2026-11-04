@@ -1,8 +1,8 @@
 # NCA baselines on IGNITE: progress (2026-10-10)
 
 Summary of what we tried to add Neural Cellular Automata to the pathseg benchmark. The
-details, deviation tables and checks live in `experiments/mednca/README.md` and
-`experiments/octreenca/README.md`. This page only summarises them.
+details, deviation tables and checks live in `experiments/nca/mednca/README.md` and
+`experiments/nca/octreenca/README.md`. This page only summarises them.
 
 ## Goal and setup
 
@@ -102,6 +102,6 @@ Per-class val IoU (last validation of each run):
 3. Linear-probe / U-Net / ViT reference numbers in the same results table.
 4. Decide `n_eval_runs` for the final numbers (1 = upstream, 8 = +0.5 pt for Med-NCA), then
    run test.
-5. Improvement phase on the better NCA. Candidates are in `experiments/nca_literature.md`.
+5. Improvement phase on the better NCA. Candidates are in `experiments/nca/literature.md`.
    This phase deviates from upstream on purpose, so its allowed deviations have to be
    agreed first. The faithful ports stay as their own rows.

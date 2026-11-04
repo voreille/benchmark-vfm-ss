@@ -168,7 +168,7 @@ The training loss is chosen by `tasks.<task>.loss_name` only, as for every other
 `cross_entropy` and `cross_entropy_dice`. Until commit `5d47a40`, `MedNCATraining` had a
 separate `loss` init arg that bypassed `loss_name`. Checkpoints saved with it (`7ro3wqzo`) no
 longer load through `LightningCLI`. Use the `*.migrated.ckpt` copies written by
-`experiments/mednca/migrate_loss_hparams.py`: on validation, `7ro3wqzo`'s migrated checkpoint
+`experiments/nca/mednca/migrate_loss_hparams.py`: on validation, `7ro3wqzo`'s migrated checkpoint
 gives the same 0.4074 mIoU as the original.
 
 Both losses are logged as `train_ignite_loss`, but on different scales:
@@ -203,7 +203,7 @@ stored in `--ckpt_path` over both the YAML and CLI overrides, and it does so sil
 
 ### Level ablations at evaluation (`diagnose_levels.py`)
 
-`experiments/mednca/diagnose_levels.py` reruns the unchanged validation pipeline on a
+`experiments/nca/mednca/diagnose_levels.py` reruns the unchanged validation pipeline on a
 checkpoint, with `MedNCAEncoder.forward_state` swapped for another composition of the
 stages (no retraining). Variant B `7ro3wqzo` (migrated checkpoint), IGNITE val fold 0, A100:
 
@@ -266,7 +266,7 @@ Reading:
 | 2 | Parity vs upstream (`tests/test_med_nca_parity.py`) | Pass (CPU): single level and two-level chain to 1e-5 (float round-off; it was 1e-6 for the single level before the throughput rewrites changed the summation order); seeded init identical; downscale matches `torchio.Resize` |
 | 3 | `fast_dev_run` through LightningCLI with the real config | Pass on CPU with `steps=2`: `fit` (train + val) and `validate` (448/224 tiler, `n_eval_runs=2`, stitch, metrics) |
 | 4 | Overfit one batch | CPU, reduced setup (128 px tiles, `steps=16`, batch 2, fixed batch with ≥4 classes per sample, real `routed_forward` + `cross_entropy_dice`). lr 5e-4: loss 3.70 → 0.13–0.17, pixel accuracy 0.07 → 0.97 in 1500 iterations. It flattens there rather than reaching 0; the cause (fire-mask noise in each pass, capacity at 16 steps) is untested. lr 2e-3 learns but has loss spikes. Not yet repeated at full size on GPU. |
-| 5 | Peak GPU memory at the target tile | TODO on GPU: `python experiments/mednca/probe_memory.py --tile 448 --batch-sizes 16` |
+| 5 | Peak GPU memory at the target tile | TODO on GPU: `python experiments/nca/mednca/probe_memory.py --tile 448 --batch-sizes 16` |
 | 6 | Stage composition = `forward_feature_maps` | Pass (exact, train mode, fixed seed) |
 | 7 | Grad checkpointing on vs off | Pass: identical outputs and gradients, recomputation verified |
 | – | Compiled step (`compile_step`) | Pass: plain-ops step = eager step (CPU, values + gradients); used only in CUDA training; compiled = eager on CUDA with checkpointing (`tests/test_med_nca.py`) |
@@ -277,7 +277,7 @@ over one fixed batch.
 
 ## Throughput
 
-Measured with `experiments/mednca/profile_step.py`: one training step (forward,
+Measured with `experiments/nca/mednca/profile_step.py`: one training step (forward,
 `cross_entropy_dice`, backward, AdamW), synthetic batch, no data loading. Add
 `--compile-step` to profile the compiled path.
 
@@ -317,7 +317,7 @@ A100 80GB PCIe, tile 448, batch 16, `channel_n=64`, 64 steps/level,
 
 Same setup as the baseline (tile 448, batch 16, `every=8`, bf16, A100, GPU otherwise idle).
 Each row is one commit. Equivalence is checked against the baseline on GPU (outputs and
-gradients) with `experiments/mednca/check_equivalence.py`, which loads `med_nca.py` from
+gradients) with `experiments/nca/mednca/check_equivalence.py`, which loads `med_nca.py` from
 the pre-optimization commit `071dfa1`. fp32 matches to about 1e-6. The bf16 differences stay below the baseline's own
 bf16-vs-fp32 gap.
 
@@ -386,5 +386,5 @@ Tried and not kept:
 | Med-NCA (Variant A) | IGNITE | 448 | 0.315 | | 213.5k | benchmark training protocol, `ogemw00x` (stopped by the user at 39.3k of 40k steps; 0.315 at the 39k validation) |
 | Med-NCA (Variant B) | IGNITE | 448 | 0.407 | | 132.5k | authors' recipe (crops, Dice+BCE, Adam), `7ro3wqzo` |
 | Med-NCA (Variant B, CE + Dice) | IGNITE | 448 | 0.383 | | 132.5k | as above with `cross_entropy_dice`, `58pyapml` |
-| OctreeNCA | IGNITE | 448 | 0.387 | | 47.8k | authors' recipe (full tile, Adam + EMA), `upstream_dice_bce`, batch 20 × 40k, EMA weights, `guv3jqtv`; see `experiments/octreenca/README.md` |
+| OctreeNCA | IGNITE | 448 | 0.387 | | 47.8k | authors' recipe (full tile, Adam + EMA), `upstream_dice_bce`, batch 20 × 40k, EMA weights, `guv3jqtv`; see `experiments/nca/octreenca/README.md` |
 | OctreeNCA (exact upstream length) | IGNITE | 448 | 0.396 | | 47.8k | as above at batch 3 × 400k, `z46nm48t` |

@@ -16,7 +16,7 @@ commit 70f7742, ``train_peso.py`` + ``Agent.py``):
 
 Validation, test and prediction are inherited unchanged: full tiles through
 ``network.forward`` with the tiler, exactly as for every other model.
-Deviations from upstream are logged in ``experiments/octreenca/README.md``.
+Deviations from upstream are logged in ``experiments/nca/octreenca/README.md``.
 """
 
 from __future__ import annotations

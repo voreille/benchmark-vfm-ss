@@ -1,6 +1,6 @@
 # Med-NCA, IGNITE single task, Variant A (benchmark protocol).
 # Copied from configs/semantic_two_heads_refactored.yaml; every change is
-# logged in experiments/mednca/README.md ("Deviations from the baseline config").
+# logged in experiments/nca/mednca/README.md ("Deviations from the baseline config").
 trainer:
   precision: "bf16-mixed" # NCA iterates many steps; fp16 can diverge. Use "32-true" without bf16.
   max_steps: 40000

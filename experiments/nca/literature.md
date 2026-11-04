@@ -60,6 +60,6 @@ In order, one ablation each:
 3. Training only: EMA of weights, OctreeNCA's Adam settings.
 4. Optional: batch duplication, random step counts.
 
-Diagnostics so far: `experiments/mednca/README.md` → "Level ablations at evaluation".
+Diagnostics so far: `experiments/nca/mednca/README.md` → "Level ablations at evaluation".
 The clean test of "what does the coarse state know" is a probe (1×1 conv trained on the
 frozen coarse / fine states).

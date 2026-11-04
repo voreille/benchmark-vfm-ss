@@ -4,7 +4,7 @@
 # channel_n, evaluation (tiler, metrics). Differences: the network (OctreeNCASegmenter,
 # upstream PESO levels/steps/hidden size), the training module (full tile, no crops,
 # upstream Adam + ExponentialLR per 20 steps (rescaled epoch), weight EMA) and wandb tags.
-# Logged in experiments/octreenca/README.md.
+# Logged in experiments/nca/octreenca/README.md.
 trainer:
   precision: "bf16-mixed" # NCA iterates many steps; fp16 can diverge. Use "32-true" without bf16.
   max_steps: 40000

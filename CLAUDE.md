@@ -9,9 +9,9 @@ and metrics are shared across models. That shared pipeline is what makes results
 comparable. **Do not change its behaviour** (additive extensions: see "Conventions").
 
 ## Project docs
-- NCA baselines (Med-NCA, OctreeNCA): spec and working rules in `docs/nca_spec.md` (read it
-  before touching any NCA code); progress and results in `docs/nca_baselines.md`; details in
-  `experiments/mednca/README.md` and `experiments/octreenca/README.md`. Tag `mednca-variant-b`
+- NCA baselines (Med-NCA, OctreeNCA): spec and working rules in `experiments/nca/README.md` (read it
+  before touching any NCA code); progress and results in `experiments/nca/progress.md`; details in
+  `experiments/nca/mednca/README.md` and `experiments/nca/octreenca/README.md`. Tag `mednca-variant-b`
   marks the end of the Med-NCA work.
 
 ## Separation of concerns (repo rule)

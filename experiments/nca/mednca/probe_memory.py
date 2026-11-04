@@ -4,7 +4,7 @@ Runs forward + cross-entropy backward under the trainer precision for each
 (batch size, grad_checkpointing_every) pair and prints peak allocated memory
 and step time. Example:
 
-    python experiments/mednca/probe_memory.py --tile 448 --batch-sizes 4 8 16 \
+    python experiments/nca/mednca/probe_memory.py --tile 448 --batch-sizes 4 8 16 \
         --every 0 2 4 8 16
 """
 
