@@ -8,11 +8,32 @@ via LightningCLI configs. Data, transforms, tiling/stitching (`GridPadTiler`), l
 and metrics are shared across models. That shared pipeline is what makes results
 comparable. **Do not change its behaviour** (additive extensions: see "Conventions").
 
-## Project docs
-- NCA baselines (Med-NCA, OctreeNCA): spec and working rules in `experiments/nca/README.md` (read it
-  before touching any NCA code); progress and results in `experiments/nca/progress.md`; details in
-  `experiments/nca/mednca/README.md` and `experiments/nca/octreenca/README.md`. Tag `mednca-variant-b`
-  marks the end of the Med-NCA work.
+## Research lines
+Each line has a folder `experiments/<topic>/` with:
+- `README.md`: question, setup, how to run, file map, working rules and gotchas (stable);
+- `roadmap.md`: tasks, open decisions, the next step;
+- `progress.md`: dated log and results tables (append-only);
+- its scripts, and `results/` (gitignored).
+
+When working on a line, read its `roadmap.md` first (then the README). At the end of each
+step, update `roadmap.md` and `progress.md`. Keep topic-specific notes there, not in this
+file.
+
+| Line | Folder | Branch | Status |
+|---|---|---|---|
+| NCA baselines (Med-NCA, OctreeNCA) | `experiments/nca/` | master (tag `mednca-variant-b`) | paused |
+| Few-shot headroom gate | `docs/fewshot_gate.md`, `experiments/fewshot_gate/` (old layout) | `exp/fewshot-gate` | paused |
+| OOD / uncertainty (SPIE full paper) | `experiments/ood/` | `exp/ood-spie` | active |
+
+## Where code goes
+| Code | Where |
+|---|---|
+| Reused by several experiments, or part of models / evaluation | `pathseg/` (with tests in `tests/`) |
+| Specific to one study (drivers, ablations, diagnostics, sanity checks) | `experiments/<topic>/` |
+| Generic repo tooling, independent of any study (data prep, feature export) | `scripts/` |
+
+`experiments/` imports from `pathseg`, never the reverse. When a second experiment needs a
+function from an experiment folder, move it into `pathseg` with a test.
 
 ## Separation of concerns (repo rule)
 - `pathseg.models`: contracts + concrete architectures (`pathseg.models.architectures`).
