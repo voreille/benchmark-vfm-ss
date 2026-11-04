@@ -14,6 +14,18 @@ comparable. **Do not change its behaviour** (additive extensions: see "Conventio
   `experiments/mednca/README.md` and `experiments/octreenca/README.md`. Tag `mednca-variant-b`
   marks the end of the Med-NCA work.
 
+## Current work: OOD / uncertainty for the SPIE full paper (branch `exp/ood-spie`, 2026-11-04)
+- Goal: reimplement a master student's short-paper protocol in `pathseg`, get her tables back,
+  then extend the representation-space OOD scores to pixel resolution for a fair comparison
+  with nnU-Net. Her protocol, the paper's errors, and open questions: `docs/ood_uncertainty.md`.
+- Her code: `/home/valentin/workspaces/MT-uncertainty-vit/src_malka/` (mounted read-only, not
+  always present). Reference only: don't import from it or copy it wholesale.
+- Paper: `papers/spie-uncertainty-overleaf` (its own Overleaf git; never commit it here).
+- The OOD evaluation protocol (artefact set, AUROC definition, token-to-pixel mapping) is
+  evaluation code: stop and ask before changing or choosing it.
+- Existing own code: `pathseg/ood/`, `scripts/fit_ood_{pca,knn}.py`,
+  `scripts/score_residual_pca_maps.py`, `scripts/generate_artifact_dataset.py`.
+
 ## Separation of concerns (repo rule)
 - `pathseg.models`: contracts + concrete architectures (`pathseg.models.architectures`).
   Only what is **kept at inference** lives here.
