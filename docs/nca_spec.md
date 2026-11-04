@@ -252,8 +252,8 @@ Rules for further changes:
 
 ## Next steps (2026-10-08)
 Variant B (`7ro3wqzo`): val mIoU 0.407, below the U-Net baseline. The weakest classes are
-Muscle 0.00 (expected: fold 0's training split has no Muscle; the data ship that way and we
-keep them), Necrosis 0.12, Bronchial epithelium 0.19 and Reactive epithelium 0.20.
+Muscle 0.00 (expected: fold 0's training Muscle comes almost only from patient 52 and its
+validation Muscle only from patient 59, so no model generalises to it; the data are kept as shipped), Necrosis 0.12, Bronchial epithelium 0.19 and Reactive epithelium 0.20.
 `n_eval_runs=8` gives only +0.5 pt (0.412). Level ablations (`diagnose_levels.py`, README):
 the fine level fails without the coarse state; the rest is inconclusive without training.
 1. **Done:** Med-NCA with `cross_entropy_dice` (`58pyapml`) reached val mIoU 0.383, below

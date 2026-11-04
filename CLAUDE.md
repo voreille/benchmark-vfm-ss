@@ -52,6 +52,9 @@ comparable. **Do not change its behaviour** (additive extensions: see "Conventio
   fine with 8 workers.
 - Local wandb runs: `experiments/read_wandb_history.py runs/wandb/run-*-<id>/run-<id>.wandb`
   prints the val curves (wandb 0.30 has no Python reader for `.wandb` files).
-- IGNITE fold 0: the training split has no Muscle (class 13), so its IoU is 0 for every
-  model. That is how the data are shipped; keep it.
+- IGNITE fold 0: Muscle (class 13) gets IoU 0 for every model. It is *not* absent from
+  training: fold 0's training split has ~2.1M Muscle pixels, almost all from one patient (52);
+  fold 0's validation Muscle (~0.95M px) comes only from patient 59, so the models don't
+  generalise across patients. The shipped `validation_fold`s are ROI-level (46/48 train
+  patients span several folds), not patient-level. Keep them as shipped for the benchmark.
 - `tests/test_semantic_models.py` is broken (imports a missing `pathseg.models.decoders.linear`); run tests by path.
