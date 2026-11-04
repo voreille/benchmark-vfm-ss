@@ -291,6 +291,7 @@ class FullPCA(nn.Module):
             dim=0,
         )
 
+
 class PCAResidualScorer(nn.Module):
     """
     Score tokens using a selected interval of PCA coordinates.
