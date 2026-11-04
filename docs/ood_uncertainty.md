@@ -7,7 +7,9 @@ git, gitignored here).
 The short paper reports results from a master student's code (repo `MT-uncertainty-vit`, her
 code in `src_malka/`; the nnU-Net side is in a second repo, `nnunet-uncertainty-benchmark`,
 not available here). For the full paper:
-1. reimplement her protocol in `pathseg` and get her short-paper tables back;
+1. redo the experiments in `pathseg` with **one protocol for every method** (her results folder
+   is not available, so we will not reproduce her numbers: her protocol below is a reference
+   for design decisions, not a target);
 2. extend it to **pixel-wise** OOD for the representation-space scores (today they are
    token-level), so they can be compared with nnU-Net and the output-space scores at the
    same resolution.
@@ -98,11 +100,9 @@ Paths are relative to `MT-uncertainty-vit/src_malka/`.
 5. TTA described wrongly in the paper (colour jitter, not rotation).
 
 ## Open questions for the user
-- Which data version (`fss/ignite` or `with_context`) and which artefact set (v4 or v6)
-  produced each number in the paper?
-- Which token comparison is in Table 2?
-- Is the nnU-Net ECE calibrated?
-- Can we get the `nnunet-uncertainty-benchmark` repo (nnU-Net inference and evaluation) and
-  her `results/` CSVs (to check the reimplementation against)?
+- nnU-Net inference code (from `nnunet-uncertainty-benchmark` or wherever it lives): needed to
+  run the baseline the same way as the vFM models.
+- Our own protocol, to decide: data version, artefact set (size, draws), AUROC definition
+  (within-image or pooled, which pixels count as negatives), calibrated or not.
 - How to bring token scores to pixels (bilinear or nearest upsampling, or pixel-level kNN as
   in `scripts/fit_ood_knn.py`): evaluation choice, decide before running.
