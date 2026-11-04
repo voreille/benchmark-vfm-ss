@@ -15,11 +15,13 @@ comparable. **Do not change its behaviour** (additive extensions: see "Conventio
   marks the end of the Med-NCA work.
 
 ## Current work: OOD / uncertainty for the SPIE full paper (branch `exp/ood-spie`, 2026-11-04)
-- Goal: reimplement a master student's short-paper protocol in `pathseg`, get her tables back,
-  then extend the representation-space OOD scores to pixel resolution for a fair comparison
-  with nnU-Net. Her protocol, the paper's errors, and open questions: `docs/ood_uncertainty.md`.
-- Her code: `/home/valentin/workspaces/MT-uncertainty-vit/src_malka/` (mounted read-only, not
-  always present). Reference only: don't import from it or copy it wholesale.
+- Goal: redo a master student's short-paper experiments in `pathseg` under one protocol for all
+  models (her results are not available: we don't reproduce them), and extend the
+  representation-space OOD scores to pixel resolution for a fair comparison with nnU-Net.
+  Her protocol, our protocol decisions, and open questions: `docs/ood_uncertainty.md`.
+- Her code (reference only: don't import from it or copy it wholesale; mounted only sometimes):
+  vFM side `/home/valentin/workspaces/MT-uncertainty-vit/src_malka/`, nnU-Net side
+  `/home/valentin/workspaces/MT-uncertainty/src/`.
 - Paper: `papers/spie-uncertainty-overleaf` (its own Overleaf git; never commit it here).
 - The OOD evaluation protocol (artefact set, AUROC definition, token-to-pixel mapping) is
   evaluation code: stop and ask before changing or choosing it.
