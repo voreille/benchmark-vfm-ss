@@ -137,9 +137,9 @@ Facts (`data/fss/ignite/metadata.csv`, checked 2026-11-04):
 - Rare classes in train: Muscle (13) in 7 ROIs / 5 patients (most pixels from patients 52 and
   59); Liver (14) in 10 ROIs / 4 patients; Keratinization (15) in 17 ROIs / 3 patients;
   Alveolar (6) in 14 ROIs / 10 patients.
-- **To check:** CLAUDE.md says fold 0's training has no Muscle, but this CSV gives about 2.1M
-  Muscle pixels in fold 0's training (patients 52, 1, 3, 9). Find which CSV or cache the NCA
-  runs used, or why their Muscle IoU is 0.
+- Muscle in fold 0: ~2.1M training pixels, almost all from patient 52; validation only from
+  patient 59. The IoU of 0 every model gets is a cross-patient failure (the old "no Muscle in
+  training" note was wrong, fixed on master 2026-11-04).
 
 Task:
 - Write a new split file: 5 patient-disjoint folds of the train patients, stratified so each
