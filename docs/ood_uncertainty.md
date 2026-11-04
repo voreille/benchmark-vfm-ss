@@ -88,6 +88,19 @@ Paths are relative to `MT-uncertainty-vit/src_malka/`.
 - Tiling: her "no overlap" runs (tile 448, the name `NOOVERLAP`) are the recent ones; some
   older runs use stride 224.
 
+## Our protocol (decisions, 2026-11-04)
+- **Data:** IGNITE *with context* (the input nnU-Net sees), at least for evaluation; metrics
+  only on labelled pixels.
+- **Pixels counted:** labelled pixels only (ignore / unannotated excluded) for every metric,
+  artefact AUROC included.
+- **AUROC:** report both: within-image, averaged over images, and pooled over all pixels.
+- **Artefacts:** 50 or 100 images per type, to decide (100 is possible without replacement:
+  the test set has 138 ROIs).
+- **Token-to-pixel (first baseline):** bilinear upsampling of token scores to pixel
+  resolution, the way the logits are upsampled. The final choice will be made empirically.
+- **Calibration:** report every model both uncalibrated and with temperature scaling (fitted
+  on validation).
+
 ## Things that make the short-paper comparison unfair (to fix in the full paper)
 1. **Resolution:** output scores are evaluated per pixel, embeddings per token (already said
    in the paper).
