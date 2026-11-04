@@ -16,8 +16,9 @@ details, deviation tables and checks live in `experiments/mednca/README.md` and
   and metrics.
 - All numbers below are **val mIoU from one stochastic pass** (`n_eval_runs=1`), logged
   during training. There are no test numbers yet.
-- Muscle (class 13) is absent from fold 0's training split. Its IoU is 0 for every model,
-  and the data are kept as shipped.
+- Muscle (class 13) has IoU 0 for every model. It is in fold 0's training split (~2.1M px),
+  but almost all from patient 52, while the validation Muscle is only from patient 59: a
+  cross-patient generalisation failure, not a missing class. The data are kept as shipped.
 
 ## Timeline
 

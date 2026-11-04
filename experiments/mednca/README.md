@@ -179,8 +179,8 @@ the benchmark's is CE + Dice (≈ 3.7 at init). Don't compare those curves direc
 `7ro3wqzo`** (both single-pass values logged during training). CE + Dice is lower on 12 of 16
 classes. It is higher only on Mucus (0.25) and Bronchial epithelium (9: 0.08 vs 0.05 logged).
 The absent-class hypothesis doesn't explain the weak classes, and Dice + BCE is not the
-problem for Med-NCA. Muscle (13) is 0 in both runs, as expected: fold 0's training split
-has no Muscle (that is how the data are shipped; we keep it).
+problem for Med-NCA. Muscle (13) is 0 in both runs, as for every model: fold 0's training Muscle comes almost
+only from patient 52 and its validation Muscle only from patient 59 (data kept as shipped).
 
 ### Eval-time averaging (`n_eval_runs`)
 
@@ -193,8 +193,8 @@ Variant B run `7ro3wqzo` (40k steps), IGNITE val fold 0, re-validated on an A100
 | 8 | 0.4122 |
 
 The difference between the two single-pass runs (0.0017) shows the run-to-run noise from the
-fire masks. Weakest classes: Muscle (13) 0.000 (absent from fold 0's training split, so
-expected), Necrotic tissue (7) 0.12,
+fire masks. Weakest classes: Muscle (13) 0.000 (expected: training and validation Muscle come
+from different patients, see above), Necrotic tissue (7) 0.12,
 Bronchial epithelium (9) 0.19, Reactive epithelium (2) 0.20.
 
 To change a network init arg at `validate`/`test` time, edit the checkpoint's
