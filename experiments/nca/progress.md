@@ -1,8 +1,8 @@
 # NCA baselines on IGNITE: progress (2026-10-10)
 
 Summary of what we tried to add Neural Cellular Automata to the pathseg benchmark. The
-details, deviation tables and checks live in `experiments/mednca/README.md` and
-`experiments/octreenca/README.md`. This page only summarises them.
+details, deviation tables and checks live in `experiments/nca/mednca/README.md` and
+`experiments/nca/octreenca/README.md`. This page only summarises them.
 
 ## Goal and setup
 
@@ -93,15 +93,45 @@ Per-class val IoU (last validation of each run):
   - LightningCLI silently applies the checkpoint's hparams over the CLI.
   - `/dev/shm` limits in the sandbox.
 
-## Open items
-
-1. Raw-weight (`current_model_state`) val numbers for `guv3jqtv` and `z46nm48t`, to go
-   with the EMA numbers.
-2. OctreeNCA batch 20 × 40k with `cross_entropy_dice` (the pair of `58pyapml`): not
-   started.
-3. Linear-probe / U-Net / ViT reference numbers in the same results table.
-4. Decide `n_eval_runs` for the final numbers (1 = upstream, 8 = +0.5 pt for Med-NCA), then
-   run test.
-5. Improvement phase on the better NCA. Candidates are in `experiments/nca_literature.md`.
-   This phase deviates from upstream on purpose, so its allowed deviations have to be
-   agreed first. The faithful ports stay as their own rows.
+## Next steps as of 2026-10-08 (historical; current list in `roadmap.md`)
+Variant B (`7ro3wqzo`): val mIoU 0.407, below the U-Net baseline. The weakest classes are
+Muscle 0.00 (expected: fold 0's training Muscle comes almost only from patient 52 and its
+validation Muscle only from patient 59, so no model generalises to it; the data are kept as shipped), Necrosis 0.12, Bronchial epithelium 0.19 and Reactive epithelium 0.20.
+`n_eval_runs=8` gives only +0.5 pt (0.412). Level ablations (`diagnose_levels.py`, README):
+the fine level fails without the coarse state; the rest is inconclusive without training.
+1. **Done:** Med-NCA with `cross_entropy_dice` (`58pyapml`) reached val mIoU 0.383, below
+   Dice + BCE (0.406). The absent-class hypothesis is refuted, and the loss is not the
+   bottleneck (README → "Loss").
+2. **OctreeNCA port: done** (2026-10-08, branch `exp/octreenca`; details and checks in
+   `experiments/nca/octreenca/README.md`). **Current phase: train it** and compare it with Med-NCA
+   under the same evaluation. The user launches the runs on the host.
+   - First runs (`jd1vbzbz` CE + Dice, `2q9vrks3` Dice + BCE), stopped by the user at ~21k
+     steps: their wandb val curves (~0.03) measure the **EMA weights, which didn't work with
+     200-step epochs** (only 200 epochs in 40k steps; the EMA still held the initial weights).
+     The raw weights reached ~0.30 at 18k (40 val batches), on par with Med-NCA (README →
+     "EMA at our run length"). To evaluate raw weights: copy the checkpoint and set
+     `state_dict = current_model_state`.
+   - Fix (committed): the configs step the LR and the EMA every **20** steps, i.e. upstream's
+     2000 epochs in 40k steps (deviation 4). Batch stays 20 (user's choice over exact upstream
+     batch 3 × 400k). Rerun **both** configs from scratch: `ignite_octreenca_upstream.yaml`
+     (`upstream_dice_bce`, the faithful row next to `7ro3wqzo`) and `_celoss` (pairs with
+     `58pyapml`). Each run gives the EMA and the raw-weights number.
+   - Training is data-bound (CPU augmentations on whole ROIs): the model alone does 2.4–2.9
+     it/s, but 8 workers delivered ~1.1–1.4 it/s. The configs now read the decoded `.npy`
+     cache (same pixels, 1.34× per worker; already built in `data/fss/ignite/*_npy`). Run with
+     `--data.num_workers=16 --no_compile`. Model-only, eager was faster than `compile_step`
+     at batch 20 (2.9 vs 2.4 it/s); check in a real run before changing it.
+   - Batch 20 × 40k is 10× fewer weight updates than upstream (400k at batch 3); the
+     rescaled intervals only match the schedule's shape. `ignite_octreenca_upstream_bs3.yaml`
+     (exact upstream batch and length, ~8–12 h, ~14 workers) measures the cost against the
+     batch-20 Dice + BCE run `guv3jqtv` (README → "Batch 20 × 40k vs upstream batch 3 × 400k").
+   - Runs on the host: `guv3jqtv` (batch 20, `upstream_dice_bce`, started 2026-10-08) and
+     `z46nm48t` (batch 3 × 400k, started 2026-10-09). The batch-20 `_celoss` rerun has not
+     been started yet. Val curves: `experiments/read_wandb_history.py`.
+   - Record val mIoU and per-class IoU in both READMEs' results tables.
+3. Then improve whichever of the two works better. Candidate changes, with sources:
+   `experiments/nca/literature.md`. That phase deviates from upstream on purpose: before
+   starting it, add its allowed deviations to this file with the user. The faithful ports
+   stay as their own benchmark rows.
+4. Final test numbers: decide `n_eval_runs` (1 = upstream, 8 = +0.5 pt), and fill the
+   results tables.

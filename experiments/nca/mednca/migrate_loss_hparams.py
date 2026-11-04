@@ -14,7 +14,7 @@ Weights, optimizer and scheduler states are copied unchanged.
 
 Example:
 
-    python experiments/mednca/migrate_loss_hparams.py runs/checkpoints/7ro3wqzo/*.ckpt
+    python experiments/nca/mednca/migrate_loss_hparams.py runs/checkpoints/7ro3wqzo/*.ckpt
 """
 
 from __future__ import annotations

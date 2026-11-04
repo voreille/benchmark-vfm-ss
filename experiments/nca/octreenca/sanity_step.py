@@ -14,9 +14,9 @@ training batch (augmented, as in training) and runs the module's own
 
 Example (on a free GPU):
 
-    CUDA_VISIBLE_DEVICES=0 python experiments/octreenca/sanity_step.py \
+    CUDA_VISIBLE_DEVICES=0 python experiments/nca/octreenca/sanity_step.py \
         -c configs/octreenca/ignite_octreenca_upstream.yaml --iters 10
-    CUDA_VISIBLE_DEVICES=0 python experiments/octreenca/sanity_step.py \
+    CUDA_VISIBLE_DEVICES=0 python experiments/nca/octreenca/sanity_step.py \
         -c configs/octreenca/ignite_octreenca_upstream.yaml --overfit 1500 --batch-size 4
 """
 

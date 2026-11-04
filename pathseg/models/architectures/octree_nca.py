@@ -5,7 +5,7 @@ Port of the backbone NCA (``BasicNCA2DFast``) and the multi-level forward
 70f7742). Only the model is ported; the upstream training loop, datasets and
 losses are not used, and neither is the CUDA inference kernel (same outputs,
 speed/VRAM only). Deviations from upstream are logged in
-``experiments/octreenca/README.md``.
+``experiments/nca/octreenca/README.md``.
 """
 
 from __future__ import annotations

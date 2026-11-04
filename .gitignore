@@ -178,3 +178,6 @@ cython_debug/
 
 # per-experiment outputs (results, caches)
 /experiments/*/results/
+
+# papers (own Overleaf git repos)
+/papers/

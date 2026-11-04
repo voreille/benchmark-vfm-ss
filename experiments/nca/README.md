@@ -1,11 +1,12 @@
-# NCA baselines: spec and working rules (Med-NCA, OctreeNCA)
+# NCA baselines (Med-NCA, OctreeNCA): spec and working rules
 
-This was the branch-level `CLAUDE.md` of `exp/mednca-compartments` (tag `mednca-variant-b`) and
-`exp/octreenca`, moved here when the NCA work was merged into master. The rules still bind
-any change to the NCA code (`pathseg/models/nca.py`, `pathseg/models/architectures/{med_nca,octree_nca}.py`,
-`pathseg/training/{med_nca,octree_nca}.py`). Repo-wide rules (separation of concerns,
-shared-code rule) are in `CLAUDE.md`. Progress and results summary: `docs/nca_baselines.md`;
-details: `experiments/mednca/README.md`, `experiments/octreenca/README.md`.
+Former branch-level `CLAUDE.md` of `exp/mednca-compartments` (tag `mednca-variant-b`) and
+`exp/octreenca`. The rules still bind any change to the NCA code (`pathseg/models/nca.py`,
+`pathseg/models/architectures/{med_nca,octree_nca}.py`, `pathseg/training/{med_nca,octree_nca}.py`).
+Repo-wide rules are in `CLAUDE.md`.
+
+- What's next: `roadmap.md`. Results and history: `progress.md`.
+- Details per model: `mednca/README.md`, `octreenca/README.md`. Literature: `literature.md`.
 
 ## Goal
 Add Med-NCA (Kalkhof et al. 2023) as a benchmark model such that, for the benchmark
@@ -99,7 +100,7 @@ the user, which go beyond the spec above:
 - Upstream optimizer: Adam lr 1.6e-3, betas (0.5, 0.5), no weight decay,
   ExponentialLR 0.9999 per step.
 The upstream-vs-ours table and the remaining deviations are in
-`experiments/mednca/README.md` → "Variant B".
+`experiments/nca/mednca/README.md` → "Variant B".
 
 ## Upstream code
 - Reference implementation: the original Med-NCA repo
@@ -109,7 +110,7 @@ The upstream-vs-ours table and the remaining deviations are in
   into this repo. If something there looks incomplete, the maintained successor is
   https://github.com/MECLabTUDA/M3D-NCA; note any discrepancy, don't silently mix them.
 - Record its commit hash (`git -C /home/valentin/external-repos/Med-NCA rev-parse HEAD`)
-  in `experiments/mednca/README.md`.
+  in `experiments/nca/mednca/README.md`.
 - `pathseg` must never import from that path at runtime: the benchmark has to run
   without it.
 - We use ONLY the model: the NCA update rule (backbone) and the multi-level forward
@@ -185,7 +186,7 @@ baseline config with only the changes above.
 ## Logging
 - One adaptation per commit, clear messages.
 - Log every deviation from upstream and from the baseline config in
-  `experiments/mednca/README.md` (or `experiments/octreenca/README.md`), plus a results table
+  `experiments/nca/mednca/README.md` (or `experiments/nca/octreenca/README.md`), plus a results table
   next to the ViT baselines.
 - Nothing training-only goes into `models.architectures`, apart from the approved switches
   (grad checkpointing, `compile_step`, `max_batch_size`).
@@ -196,7 +197,7 @@ h0-mini + linear at 896 px. Per iteration Med-NCA needs only ~3× the FLOPs (~18
 TFLOP), so the gap was mostly implementation inefficiency. It now runs at **0.656 it/s
 (1.52 s/iter, 122 effective TFLOP/s, 22 GB peak)**, with the model, `state_dict` and
 protocol unchanged. Per-commit numbers, the profiles and the variants that failed are in
-`experiments/mednca/README.md` → "Throughput".
+`experiments/nca/mednca/README.md` → "Throughput".
 
 How the step is implemented now (`pathseg/models/architectures/med_nca.py`):
 - The state stays channels-last `B×H×W×C`. Convs run on the free NHWC view with
@@ -216,14 +217,14 @@ How the step is implemented now (`pathseg/models/architectures/med_nca.py`):
     that they agree.
 
 Rules for further changes:
-- Profile before optimizing: `experiments/mednca/profile_step.py` (`--compile-step` for
+- Profile before optimizing: `experiments/nca/mednca/profile_step.py` (`--compile-step` for
   the compiled path). Record findings in the README.
 - Allowed: implementation-level rewrites that compute the same function.
 - Constraints: keep parameter names and the state_dict, so checkpoints and upstream
   weights still load. `tests/test_med_nca_parity.py` (1e-5) and `tests/test_med_nca.py`
   (checkpointing, composition, compiled = eager) must pass. One optimization per commit,
   with its measured speedup. Check GPU equivalence against the original code with
-  `experiments/mednca/check_equivalence.py --no-tf32` (and `--compile-step`): fp32 with
+  `experiments/nca/mednca/check_equivalence.py --no-tf32` (and `--compile-step`): fp32 with
   TF32 off should match to about 1e-7; bf16 should stay within the original's own
   bf16-vs-fp32 gap (the script prints it).
 - Keep the fire mask outside any compiled region, so the masks and checkpoint replay
@@ -243,67 +244,24 @@ Rules for further changes:
   `torch.backends.cudnn.allow_tf32 = False` when checking equivalence to 1e-7.
 - Variant B checkpoints from before `5d47a40` (run `7ro3wqzo`) store the removed
   `MedNCATraining(loss=...)` arg and fail to load (`unexpected keyword argument 'loss'`).
-  Use the `*.migrated.ckpt` copies (`experiments/mednca/migrate_loss_hparams.py`).
+  Use the `*.migrated.ckpt` copies (`experiments/nca/mednca/migrate_loss_hparams.py`).
 - Med-NCA and OctreeNCA upstream checkouts both have a top-level `src` package; the
   OctreeNCA parity test sets the cached one aside. Keep that if you add parity tests.
 - Compiled-vs-eager CUDA tests need TF32 off (`no_tf32` fixture): eager cuDNN convs use TF32.
 - Shared NCA code lives in `pathseg/models/nca.py` (`FoldedNCA`, `MultiLevelNCAEncoder`); a
   change there affects both models: rerun both parity tests and `check_equivalence.py`.
 
-## Next steps (2026-10-08)
-Variant B (`7ro3wqzo`): val mIoU 0.407, below the U-Net baseline. The weakest classes are
-Muscle 0.00 (expected: fold 0's training Muscle comes almost only from patient 52 and its
-validation Muscle only from patient 59, so no model generalises to it; the data are kept as shipped), Necrosis 0.12, Bronchial epithelium 0.19 and Reactive epithelium 0.20.
-`n_eval_runs=8` gives only +0.5 pt (0.412). Level ablations (`diagnose_levels.py`, README):
-the fine level fails without the coarse state; the rest is inconclusive without training.
-1. **Done:** Med-NCA with `cross_entropy_dice` (`58pyapml`) reached val mIoU 0.383, below
-   Dice + BCE (0.406). The absent-class hypothesis is refuted, and the loss is not the
-   bottleneck (README → "Loss").
-2. **OctreeNCA port: done** (2026-10-08, branch `exp/octreenca`; details and checks in
-   `experiments/octreenca/README.md`). **Current phase: train it** and compare it with Med-NCA
-   under the same evaluation. The user launches the runs on the host.
-   - First runs (`jd1vbzbz` CE + Dice, `2q9vrks3` Dice + BCE), stopped by the user at ~21k
-     steps: their wandb val curves (~0.03) measure the **EMA weights, which didn't work with
-     200-step epochs** (only 200 epochs in 40k steps; the EMA still held the initial weights).
-     The raw weights reached ~0.30 at 18k (40 val batches), on par with Med-NCA (README →
-     "EMA at our run length"). To evaluate raw weights: copy the checkpoint and set
-     `state_dict = current_model_state`.
-   - Fix (committed): the configs step the LR and the EMA every **20** steps, i.e. upstream's
-     2000 epochs in 40k steps (deviation 4). Batch stays 20 (user's choice over exact upstream
-     batch 3 × 400k). Rerun **both** configs from scratch: `ignite_octreenca_upstream.yaml`
-     (`upstream_dice_bce`, the faithful row next to `7ro3wqzo`) and `_celoss` (pairs with
-     `58pyapml`). Each run gives the EMA and the raw-weights number.
-   - Training is data-bound (CPU augmentations on whole ROIs): the model alone does 2.4–2.9
-     it/s, but 8 workers delivered ~1.1–1.4 it/s. The configs now read the decoded `.npy`
-     cache (same pixels, 1.34× per worker; already built in `data/fss/ignite/*_npy`). Run with
-     `--data.num_workers=16 --no_compile`. Model-only, eager was faster than `compile_step`
-     at batch 20 (2.9 vs 2.4 it/s); check in a real run before changing it.
-   - Batch 20 × 40k is 10× fewer weight updates than upstream (400k at batch 3); the
-     rescaled intervals only match the schedule's shape. `ignite_octreenca_upstream_bs3.yaml`
-     (exact upstream batch and length, ~8–12 h, ~14 workers) measures the cost against the
-     batch-20 Dice + BCE run `guv3jqtv` (README → "Batch 20 × 40k vs upstream batch 3 × 400k").
-   - Runs on the host: `guv3jqtv` (batch 20, `upstream_dice_bce`, started 2026-10-08) and
-     `z46nm48t` (batch 3 × 400k, started 2026-10-09). The batch-20 `_celoss` rerun has not
-     been started yet. Val curves: `experiments/read_wandb_history.py`.
-   - Record val mIoU and per-class IoU in both READMEs' results tables.
-3. Then improve whichever of the two works better. Candidate changes, with sources:
-   `experiments/nca_literature.md`. That phase deviates from upstream on purpose: before
-   starting it, add its allowed deviations to this file with the user. The faithful ports
-   stay as their own benchmark rows.
-4. Final test numbers: decide `n_eval_runs` (1 = upstream, 8 = +0.5 pt), and fill the
-   results tables.
-
 ## OctreeNCA port (done 2026-10-08; spec kept for reference)
 Goal: a faithful port of OctreeNCA (Lemke et al., BMVC 2025, same lab as Med-NCA) as a
 second NCA baseline, evaluated exactly like every other model. The paper's numbers and
-our notes are in `experiments/nca_literature.md`. It reports OctreeNCA > Med-NCA > UNet on
+our notes are in `experiments/nca/literature.md`. It reports OctreeNCA > Med-NCA > UNet on
 H&E at 0.48 µm/px (binary task).
 
 Upstream code:
 - https://github.com/MECLabTUDA/OctreeNCA, cloned at `/home/valentin/external-repos/OctreeNCA`
   and mounted via `.claude-box.mounts`. Same rules as Med-NCA: **read-only**, never
   imported by `pathseg` at runtime, commit hash recorded in the README.
-- Before porting, read the code and write down in `experiments/octreenca/README.md`:
+- Before porting, read the code and write down in `experiments/nca/octreenca/README.md`:
   - the backbone class, perception and update rule, with any differences from Med-NCA's
     `BackboneNCA`;
   - how the octree / image pyramid is built, the number of levels and scale per level;
@@ -359,9 +317,4 @@ Protocol:
 - Sanity checks: the same list as Med-NCA (unit shape, parity, `fast_dev_run`, overfit one
   batch, peak memory, stage composition = `forward_feature_maps`, checkpointing on = off).
 - Throughput: measure it first. Optimise only if needed, under the same rules as Med-NCA.
-- Results go in `experiments/octreenca/README.md` and next to Med-NCA in the results table.
-
-## Follow-ups (not now)
-- Learned 1×1 head on hidden channels; more NCA steps.
-- Per-pixel variance over `n_eval_runs` as an uncertainty/QC map.
-- Whole-ROI inference without tiling (NCA is local and translation-invariant).
+- Results go in `experiments/nca/octreenca/README.md` and next to Med-NCA in the results table.

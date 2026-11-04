@@ -3,7 +3,7 @@
 OctreeNCA (Lemke et al., "OctreeNCA: Single-Pass 184 MP Segmentation on Consumer
 Hardware", BMVC 2025, [arXiv 2508.06993](https://arxiv.org/abs/2508.06993)) ported as a
 `SemanticSegmenter` for the pathseg benchmark, as a second NCA baseline next to Med-NCA
-(`experiments/mednca/README.md`). Same lab as Med-NCA.
+(`experiments/nca/mednca/README.md`). Same lab as Med-NCA.
 
 The port mirrors the Med-NCA port wherever possible (user decision, 2026-10-07): same
 config layout and loss switch (`tasks.ignite.loss_name`), same data, tiles, batch,
@@ -54,7 +54,7 @@ precision, step budget and model knobs as Med-NCA Variant B. Only what defines O
 ### Upstream discrepancies noticed
 
 - **Pyramid downscaling.** The paper builds the octree "by averaging pixels in each node",
-  i.e. area downscaling (also in `experiments/nca_literature.md`). The code uses
+  i.e. area downscaling (also in `experiments/nca/literature.md`). The code uses
   `F.interpolate` with the default `mode="nearest"`, for the seed and for every
   re-injected image. The code wins: the port uses nearest.
 - **Steps rule.** The paper states α₀·max(H, W) for the coarsest level. The code
@@ -84,7 +84,7 @@ precision, step budget and model knobs as Med-NCA Variant B. Only what defines O
   loss, like the Med-NCA pair.
 - Tests: `tests/test_octree_nca_parity.py`, `tests/test_octree_nca.py`,
   `tests/test_octree_nca_training.py`.
-- Sanity script: `experiments/octreenca/sanity_step.py` (throughput, peak memory, overfit).
+- Sanity script: `experiments/nca/octreenca/sanity_step.py` (throughput, peak memory, overfit).
 
 Run (on the host; `--no_compile` as for Med-NCA):
 
@@ -182,7 +182,7 @@ Per class, the two runs differ in both directions, by more than the overall gap:
 | 9 Bronchial epithelium | 0.345 | 0.240 |
 | 14 Liver | 0.537 | 0.387 |
 
-(Classes with a difference of 5 pt or more; the full table is in `docs/nca_baselines.md`.)
+(Classes with a difference of 5 pt or more; the full table is in `experiments/nca/progress.md`.)
 
 Reading: the 10× more weight updates of upstream's schedule buy under 1 pt mIoU at 2.2× the
 wall time. With one seed per setting and per-class swings of ±10–20 pt, the gap is within
@@ -221,7 +221,7 @@ Base: `configs/mednca/ignite_mednca_upstream.yaml`. Same data, tiles, batch, pre
 
 ## Throughput
 
-`experiments/octreenca/sanity_step.py --iters 10` (the module's own `training_step` + Adam on
+`experiments/nca/octreenca/sanity_step.py --iters 10` (the module's own `training_step` + Adam on
 a real batch of 20 × 448, bf16, A100). Measured on GPU 0 while **another job kept it at 100 %
 utilisation**, so these are pessimistic:
 
@@ -231,7 +231,7 @@ utilisation**, so these are pessimistic:
 | off | 0.973 | 1.03 | 15.1 GB |
 
 40k steps at 1.5 it/s take about 7.4 h, so no further optimisation for now. The step is
-the one Med-NCA already optimised (`experiments/mednca/README.md` → Throughput).
+the one Med-NCA already optimised (`experiments/nca/mednca/README.md` → Throughput).
 
 ### The real bottleneck is the data pipeline (2026-10-08)
 

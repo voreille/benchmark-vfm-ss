@@ -16,8 +16,8 @@ around 1e-4.
 
 Example (on a free GPU):
 
-    CUDA_VISIBLE_DEVICES=1 python experiments/mednca/check_equivalence.py --no-tf32
-    CUDA_VISIBLE_DEVICES=1 python experiments/mednca/check_equivalence.py --compile-step
+    CUDA_VISIBLE_DEVICES=1 python experiments/nca/mednca/check_equivalence.py --no-tf32
+    CUDA_VISIBLE_DEVICES=1 python experiments/nca/mednca/check_equivalence.py --compile-step
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ import torch
 
 from pathseg.models.architectures import med_nca as current
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 MODULE_PATH = "pathseg/models/architectures/med_nca.py"
 
 

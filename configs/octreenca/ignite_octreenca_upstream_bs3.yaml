@@ -5,7 +5,7 @@
 # epoch, no rescaling), num_iterations_per_epoch 10000 (same 30k samples per Lightning epoch),
 # validation every 10k steps and logging every 10 steps (same counts as the batch-20 run), tag.
 # Question it answers: does batch 20 x 40k (10x fewer weight updates) cost performance?
-# Logged in experiments/octreenca/README.md.
+# Logged in experiments/nca/octreenca/README.md.
 trainer:
   precision: "bf16-mixed" # NCA iterates many steps; fp16 can diverge. Use "32-true" without bf16.
   max_steps: 400000 # upstream: 2000 epochs x 200 steps

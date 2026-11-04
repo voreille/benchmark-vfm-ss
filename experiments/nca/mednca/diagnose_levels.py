@@ -25,7 +25,7 @@ How to read the result, per class:
 
 Example (sandbox: ``--num-workers 0``; one validation pass per mode):
 
-    CUDA_VISIBLE_DEVICES=1 python experiments/mednca/diagnose_levels.py \\
+    CUDA_VISIBLE_DEVICES=1 python experiments/nca/mednca/diagnose_levels.py \\
         -c configs/mednca/ignite_mednca_upstream.yaml \\
         --ckpt "runs/checkpoints/7ro3wqzo/epoch=26-step=40000.migrated.ckpt"
 """

@@ -18,7 +18,7 @@ Training follows upstream ``Agent_Med_NCA`` / ``Agent_Multi_NCA.batch_step``
 Validation, test and prediction are inherited unchanged: full tiles through
 ``network.forward`` with the tiler, exactly as for every other model. The
 network is the same ``MedNCASegmenter`` as in Variant A; only training differs.
-Deviations from upstream are logged in ``experiments/mednca/README.md``.
+Deviations from upstream are logged in ``experiments/nca/mednca/README.md``.
 """
 
 from __future__ import annotations

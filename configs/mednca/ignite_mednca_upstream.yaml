@@ -2,7 +2,7 @@
 # Copied from configs/mednca/ignite_mednca.yaml (Variant A). Differences: the
 # training module (fine level on random crops, Adam + ExponentialLR), the
 # loss (upstream Dice+BCE), channel_n, batch size and wandb tags. Evaluation (tiler,
-# metrics) is unchanged. Logged in experiments/mednca/README.md ("Variant B").
+# metrics) is unchanged. Logged in experiments/nca/mednca/README.md ("Variant B").
 trainer:
   precision: "bf16-mixed" # NCA iterates many steps; fp16 can diverge. Use "32-true" without bf16.
   max_steps: 40000

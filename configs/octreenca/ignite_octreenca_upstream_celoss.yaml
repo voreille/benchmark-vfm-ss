@@ -2,7 +2,7 @@
 # Copied from configs/octreenca/ignite_octreenca_upstream.yaml. The only change is
 # `loss_name: cross_entropy_dice` (softmax CE + Dice) instead of upstream's per-class sigmoid
 # Dice + BCE over present classes, as configs/mednca/ignite_mednca_upstream_celoss.yaml does
-# for Med-NCA. Logged in experiments/octreenca/README.md.
+# for Med-NCA. Logged in experiments/nca/octreenca/README.md.
 trainer:
   precision: "bf16-mixed" # NCA iterates many steps; fp16 can diverge. Use "32-true" without bf16.
   max_steps: 40000

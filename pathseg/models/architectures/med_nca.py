@@ -4,7 +4,7 @@ Port of the backbone NCA and the multi-level forward of
 https://github.com/MECLabTUDA/Med-NCA (commit a844a72, MIT License,
 Copyright (c) 2020 Ming). Only the model is ported; the upstream training
 loop, datasets and losses are not used. Deviations from upstream are logged in
-``experiments/mednca/README.md``. The fast NCA step and the multi-level
+``experiments/nca/mednca/README.md``. The fast NCA step and the multi-level
 encoder machinery are shared with OctreeNCA in ``pathseg.models.nca``.
 """
 
