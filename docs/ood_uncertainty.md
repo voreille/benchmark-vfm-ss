@@ -15,6 +15,10 @@ not available here). For the full paper:
    same resolution.
 
 ## Her protocol (as read from her code, 2026-11-04)
+Provenance: the short paper's numbers come from her thesis, not from this repo. Her code as
+read: `MT-uncertainty-vit` @ `dfaa0fb` and `MT-uncertainty` @ `5727a62` (each a single
+"Initial commit"; GitHub `malkasalvadorarboleda/MT-uncertainty`).
+
 Paths are relative to `MT-uncertainty-vit/src_malka/`.
 
 ### Data
