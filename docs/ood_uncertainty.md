@@ -88,6 +88,31 @@ Paths are relative to `MT-uncertainty-vit/src_malka/`.
 - Tiling: her "no overlap" runs (tile 448, the name `NOOVERLAP`) are the recent ones; some
   older runs use stride 224.
 
+### nnU-Net side (repo `MT-uncertainty`, `src/`; read 2026-11-04)
+- Model: the IGNITE toolkit's
+  `nnUNetTrainerV2_BN_pathology_DA_ignore0_hed005__nnUNet_RGB_scaleTo_0_1_bs8_ps512`
+  (nnU-Net v1), folds 0–4, `model_best`. Input: the `_with_context` PNG / 255. Ensemble = mean
+  of the fold softmaxes; `H_mean`, MI and energy as on the vFM side (energy is averaged over folds).
+- Two inference versions:
+  - `inference_ignite_cv5_baseline.py`, `cv5_inference_metrics2(_ood).py`: **one forward pass
+    on the whole image** (`trainer.network(x)`). No sliding window, no Gaussian, no mirroring.
+  - `cv5_inference_metrics2_ood_overlap.py:538` (the later one, "ESTE ES EL SCRIPT BUENO"):
+    **nnU-Net-style sliding window**: patch 512, step 0.5, Gaussian σ = 1/8, constant zero
+    padding, softmax per tile and then a Gaussian-weighted mean of the probabilities, AMP.
+    **No mirroring** (nnU-Net's own inference mirrors by default).
+  - Which one produced the short paper's numbers: unknown.
+- **Channel 0 (unannotated, the ignore label) stays in the softmax**: 17 channels, argmax over
+  all of them (`:1298`). Entropy, inv_conf and energy therefore include a channel that was
+  never trained, while the vFM models have 16 classes.
+- Temperature: one T per fold, fitted on that fold's validation images, 30k pixels, NLL, on
+  tiled logits (`complete_temperaturescaling_perfold.py`, `temperatures_perfold_overlap.json`).
+  T is applied per tile before the softmax.
+- nnU-Net TTA (`tta_inference_metrics2_calibrated_ood_overlap.py`, fold 0): **nnU-Net's
+  pathology colour transforms (HED, HSV, …) + flips + rot90**, inverted on the probabilities.
+  **Not the same family as the vFM TTA** (hflip + torchvision colour jitter).
+- Also there: conformal prediction (`aps_cp_inference.py`, `conformal_prediction_utils.py`),
+  WSI scripts. Not used in the short paper.
+
 ## Our protocol (decisions, 2026-11-04)
 - **Data:** IGNITE *with context* (the input nnU-Net sees), at least for evaluation; metrics
   only on labelled pixels.
@@ -111,8 +136,17 @@ Paths are relative to `MT-uncertainty-vit/src_malka/`.
    tokens are artefact fraction ≥ 0.95 only (the mixed tokens on the borders are dropped).
 4. **Sample size:** about 17 images per artefact type; one draw, with replacement.
 5. TTA described wrongly in the paper (colour jitter, not rotation).
+6. nnU-Net and the vFMs use **different TTA families**, and nnU-Net TTA is fold 0 only.
+7. nnU-Net scores include the untrained channel 0; the vFM scores don't.
 
 ## Open questions for the user
+- nnU-Net inference: the sliding window (patch 512, step 0.5, Gaussian) as the baseline?
+  With or without mirroring? Proposal: no mirroring for the deterministic and ensemble runs,
+  flips/rot90 as TTA, as for the vFMs.
+- Channel 0: mask its logit (−inf) before the softmax, so that both models have the same 16
+  classes? Proposal: yes (it changes nnU-Net's scores, so it needs a decision).
+- TTA: one family for both models (proposal: flips + rot90 as the main TTA; colour as an
+  ablation, for both).
 - nnU-Net inference code (from `nnunet-uncertainty-benchmark` or wherever it lives): needed to
   run the baseline the same way as the vFM models.
 - Our own protocol, to decide: data version, artefact set (size, draws), AUROC definition
