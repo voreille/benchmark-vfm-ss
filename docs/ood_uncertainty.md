@@ -103,7 +103,7 @@ Paths are relative to `MT-uncertainty-vit/src_malka/`.
   - Which one produced the short paper's numbers: unknown.
 - **Channel 0 (unannotated, the ignore label) stays in the softmax**: 17 channels, argmax over
   all of them (`:1298`). Entropy, inv_conf and energy therefore include a channel that was
-  never trained, while the vFM models have 16 classes.
+  never a target (only pushed down as a negative by the CE, if the ignore is implemented as a loss mask; to verify), while the vFM models have 16 classes.
 - Temperature: one T per fold, fitted on that fold's validation images, 30k pixels, NLL, on
   tiled logits (`complete_temperaturescaling_perfold.py`, `temperatures_perfold_overlap.json`).
   T is applied per tile before the softmax.
