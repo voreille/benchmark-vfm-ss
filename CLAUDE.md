@@ -35,20 +35,6 @@ file.
 `experiments/` imports from `pathseg`, never the reverse. When a second experiment needs a
 function from an experiment folder, move it into `pathseg` with a test.
 
-## Current work: OOD / uncertainty for the SPIE full paper (branch `exp/ood-spie`, 2026-11-04)
-- Goal: redo a master student's short-paper experiments in `pathseg` under one protocol for all
-  models (her results are not available: we don't reproduce them), and extend the
-  representation-space OOD scores to pixel resolution for a fair comparison with nnU-Net.
-  Her protocol, our protocol decisions, and open questions: `docs/ood_uncertainty.md`.
-- Her code (reference only: don't import from it or copy it wholesale; mounted only sometimes):
-  vFM side `/home/valentin/workspaces/MT-uncertainty-vit/src_malka/`, nnU-Net side
-  `/home/valentin/workspaces/MT-uncertainty/src/`.
-- Paper: `papers/spie-uncertainty-overleaf` (its own Overleaf git; never commit it here).
-- The OOD evaluation protocol (artefact set, AUROC definition, token-to-pixel mapping) is
-  evaluation code: stop and ask before changing or choosing it.
-- Existing own code: `pathseg/ood/`, `scripts/fit_ood_{pca,knn}.py`,
-  `scripts/score_residual_pca_maps.py`, `scripts/generate_artifact_dataset.py`.
-
 ## Separation of concerns (repo rule)
 - `pathseg.models`: contracts + concrete architectures (`pathseg.models.architectures`).
   Only what is **kept at inference** lives here.
